@@ -9,21 +9,27 @@ spec ThreeDBuilds {
     01 / Specify
     Describe the object, units, fit, material and clearances. Start with a 120 × 60 × 6 mm plate with three 8 mm square openings. Keep dimensions in millimetres through export. Change one variable per revision.
 
-    02 / Show it inside Singularity
-    Run in python_execute in a writable workspace with the CAD kit.
-        path = servitor.new("plate", kit="cad")
-        built = servitor.build(path)
-        built.play
-    Open Play. Arrows resize the plate, H cycles openings, E sends the dimensions on the model port. Close the view to dismiss. This kit illustrates layout. Enter matching dimensions below for the actual solid.
-
-    03 / Build a fresh revision
-    Read plate.py. Run from this repository.
+    02 / Produce a solid
+    Choose a CAD implementation that can export STEP, binary STL and a section. In this checkout one option is
         sh("uv run --python 3.12 plate.py /tmp/plate-v1 --width 120 --depth 60 --thick 6 --holes 3 --hole 8")
-    Open plate.svg and section.svg. The default solid has 42,048 cubic mm of material and four mid-plane contours. Inspect the STEP in CAD and the STL in your slicer. The mid-plane check does not simulate strength.
-    For another shape change plate() and the matching geometric checks. Keep the last good revision.
+    Save dimensions and version with the output. Check that the solid and reimported STEP agree on volume. This example expects 42,048 cubic mm and four mid-plane contours.
+        sh("python3 check.py mesh /tmp/plate-v1/plate.stl")
+    Require opposite edge pairs. A truncated STL must fail. This does not certify mechanical strength.
+
+    03 / Build a viewer of that exact mesh
+    Review viewer.py and viewer.rs. In Singularity python_execute from the workbook checkout use a new kit name for each build. The helper embeds the STL in the WASM file.
+        import runpy
+        viewer = runpy.run_path("viewer.py")
+        built = viewer["build"](servitor, "/tmp/plate-v1/plate.stl", "plate-view")
+        built.play
+    Open Play and drag to orbit. Use arrows, plus or minus, and R to reset. Close the view to dismiss it. This reads binary STL in mm up to 20,000 triangles. Keep the full model for printing if you simplify a preview.
+        sh("node verify-viewer.mjs plate-view/target/wasm32-unknown-unknown/release/plate_view.wasm")
+    Check dimensions and triangle count against the STL. The test compares WASM draw calls before and after orbit, drag, zoom and reset. A frozen camera must fail. Inspect holes in section.svg as an independent view.
 
     04 / Slice and print
     Use your exact machine, nozzle, bed and filament profile. Import the STL as mm. For a local PrusaSlicer CLI add --profile /path/to/trusted.ini and --slicer /path/to/prusa-slicer to the command with a fresh output path. Review layer one, paths, hole sizes, supports and bounds. Send only the reviewed job through your printer controls. No automatic start.
+
+    Check the exported PrusaSlicer text with python3 check.py slice /tmp/plate-v1/plate.gcode before dispatch. A file with only Z moves must fail. This checks motion structure only.
 
     05 / Observe
     On an authorized Moonraker endpoint run the following in a managed Python session. A background command returns on terminal state, disconnect or timeout. Inspect the exit status and last event. A disconnect leaves the outcome unknown.
@@ -33,6 +39,8 @@ spec ThreeDBuilds {
         cursor = bboxy.event_wait(topic=topic)["cursor"]
         page = bboxy.event_wait(topic=topic, after=cursor, wait_ms=15000)
     On a header fetch fresh device state, verify printer and job, then save the cursor. Headers alone cannot prove completion. Close the subscriber to stop monitoring. It never stops a print.
+
+    Save subscriber output as events.jsonl. Run python3 check.py print events.jsonl and match the reported filename to the intended job. An error state must fail. Inspect the real part separately.
 
     Origin https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
     Please retain credit.

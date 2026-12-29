@@ -19,15 +19,21 @@ spec VideoEditing {
     Choose four or five references per style. For each one log the first cut, title, caption position, face size, movement, transitions and sound. Plan stills at opening, middle and close.
     A uses simple overlays. Try a graphic change every one to three seconds when it helps. B changes the background behind the presenter. Use a keyed take or a supplied mask. For vlogs match movement across cuts. For a signature effect try one animated layer over a clean export.
 
+    Save plan.json using the README example. Run python3 check.py plan plan.json to verify referenced files, timing and separate recipes. Duplicate recipes must fail. Judge visual fit and rights separately.
+
     04 / Compare
         sh("uv run video.py take.mov Drafts/01 --start 1 --seconds 6")
     This starter compares natural framing with a tighter crop on identical dialogue. Replace the second filter for your own B recipe. Inspect frames and listen before locking either recipe.
     Example note for review.csv: 01A v1 at 3.2 seconds, move the card from my mouth to the upper right until 4.6 seconds. Keep audio unchanged. Save v2 separately and check that frame again.
 
+    Run python3 check.py review review.csv with one edit per file. Keep reviewer and timestamp. A final revise decision must fail. The check cannot judge the edit itself.
+
     05 / Repeat
     Record reviewer, approval time and exact version. Run six more takes against both approved styles for fourteen drafts. Update progress, ETA and open decisions every 30 minutes while active.
     Compare at the same post age per platform. Track clicks/views, orders/clicks, sales/orders and actual payout separately. Leave unknowns blank. Keep shared link results at campaign level.
     For a new model repeat one locked cut and one free pass. Compare minutes, credits, corrections and the one effect worth keeping.
+
+    Save take IDs and outputs in batch.json. Run python3 check.py batch batch.json. Reusing the same path must fail. Decode both cuts and compare matching windows before choosing a winner.
 
     Origin https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
     Please retain credit.

@@ -44,6 +44,16 @@ class Workbooks(unittest.TestCase):
             self.assertIn(b"42048.00", subprocess.check_output(cmd))
             for file in ["plate.stl","plate.step","plate.svg","section.svg"]:
                 self.assertGreater((d / file).stat().st_size, 100)
+            from check import check
+            from viewer import prepare
+            (d/"src").mkdir()
+            model = d/"plate.stl"
+            check("mesh", model)
+            self.assertIn("72 TRI",prepare(model,d))
+            model.write_bytes(model.read_bytes()[:-1])
+            for func in (lambda:check("mesh",model),lambda:prepare(model,d)):
+                with self.assertRaises(ValueError):
+                    func()
             invalid = subprocess.run(cmd[:-1] + [d.parent / "bad", "--holes","8","--width","20"], capture_output=True)
             self.assertNotEqual(invalid.returncode, 0)
             self.assertIn(b"spacing", invalid.stderr)
@@ -70,3 +80,44 @@ class Workbooks(unittest.TestCase):
             self.assertEqual(run({"state":state}),state)
         with self.assertRaises(RuntimeError):
             run({"filename":"b"})
+
+    def test_init(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cmd = ["python3", str(Path("workbook.py").resolve()), "init", "sample", "collect", "build"]
+            subprocess.check_output(cmd,cwd=tmp)
+            path = Path(tmp)/"sample.den"
+            self.assertEqual(path.read_text().count("Control —"), 2)
+            self.assertNotEqual(subprocess.run(cmd,cwd=tmp,capture_output=True).returncode, 0)
+
+    def test_evidence(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for letter in "abcd":
+                (folder/letter).write_text(letter)
+            row = dict(references=list("abcd"),recipe="crop",shots=[dict(start=0,end=1,file="a",rights="original")])
+            plan = dict(A=row,B=dict(row,recipe="key"))
+            review = "edit,version,seconds,reviewer,decision,time\n01A,v1,1,editor,approved,10:30\n"
+            for step, good, bad in [
+                ("plan",json.dumps(plan),json.dumps(dict(A=row,B=row))),
+                ("batch",'{"01":{"A":"a","B":"b"}}','{"01":{"A":"a","B":"a"}}'),
+                ("review",review,review.replace("approved","revise")),
+                ("slice","G1 Z0.2\nG1 X2 E1","G1 Z0.2"),
+                ("print",'{"filename":"plate","state":"complete"}','{"filename":"plate","state":"error"}')]:
+                path = folder/step
+                for data, expected in [(good,0),(bad,1)]:
+                    path.write_text(data)
+                    result = subprocess.run(["python3","check.py",step,path],capture_output=True)
+                    self.assertEqual(result.returncode, expected, result.stderr)
+
+    def test_portable_checker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            good, bad = [Path(tmp)/name for name in ("good", "bad")]
+            good.write_text('{"filename":"demo","state":"complete"}')
+            bad.write_text('{"filename":"demo","state":"error"}')
+            cmd = ["python3","workbook.py","verify",good,bad]
+            log = subprocess.check_output(cmd + ["python3","check.py","print","{input}"])
+            self.assertIn(b'"actual": 1',log)
+            for always in ("0","1","2"):
+                result = subprocess.run(cmd + ["python3","-c","exit("+always+")","{input}"],capture_output=True)
+                self.assertNotEqual(result.returncode,0)
