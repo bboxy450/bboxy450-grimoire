@@ -1,0 +1,38 @@
+module workbooks.`3d-printing`
+
+spec ThreeDPrinting {
+  title "3D printing"
+  intent "Prepare an existing mesh for one printer and observe the resulting job."
+  status accepted
+  acceptance "Check the input and motion structure, review the machine-specific paths, then match a terminal event to the intended job."
+  body """
+    01 / Inspect an existing part
+    Start from any binary STL in mm. No CAD or viewer build is required. Use the workbook checkout as the working directory. Substitute your input, fresh output path, slicer and trusted machine profile.
+        sh("python3 check.py mesh part.stl", check=True)
+    A missing face must fail. Confirm dimensions, material, nozzle, clearances and bed limits for the intended printer.
+
+    02 / Slice a snapshot
+        sh("python3 printing.py part.stl job-v1.gcode --profile machine.ini --slicer prusa-slicer", check=True)
+        sh("python3 check.py slice job-v1.gcode", check=True)
+    Save the printed STL and G-code digests, slicer version and profile revision. Add --reviewed path/to/model.stl to compare against a viewer copy. The adapter checks and slices the same snapshot, refuses overwrites and checks text G-code before saving. A Z-only file must fail. Other slicers need matching output checks.
+
+    03 / Review and dispatch
+    Preview the actual job. Check first layer, holes, orientation, supports, bounds and machine settings. Structural checks cannot certify machine compatibility. Use the printer's own controls to dispatch only the reviewed file. Record its exact job name. This workbook never starts the machine.
+
+    04 / Observe
+    On an authorized Moonraker endpoint start the read-only subscriber during an active print. Use a fresh log. Closing it stops observation only.
+        sh("uv run monitor.py ws://127.0.0.1:7125/websocket > job-v1.jsonl", timeout_ms=1820000, check=True)
+        sh("python3 check.py print job-v1.jsonl", check=True)
+    Match the final filename to the intended job. An error or cancellation must fail. Disconnect or timeout leaves the result unknown. Inspect the physical part separately.
+
+    Optional Singularity events
+    For a trusted event plugin substitute its installed topic. Capture the cursor before dispatch and read subsequent headers after dispatch.
+        topic = "ext/<installed-plugin>/<kind>"
+        cursor = bboxy.event_wait(topic=topic)["cursor"]
+        page = bboxy.event_wait(topic=topic, after=cursor, wait_ms=15000)
+    On a header fetch fresh device state and verify printer and job before saving the next cursor. A header alone cannot confirm completion.
+
+    Origin https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+    Please retain credit.
+  """
+}

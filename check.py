@@ -12,9 +12,31 @@ def require(condition, reason):
     if not condition:
         raise ValueError(reason)
 
+def check_sample_plate(path):
+    """Independent checks for the reference design, regardless of triangulation."""
+    check("mesh", path)
+    data = Path(path).read_bytes()
+    points = set()
+    volumes = []
+    for face in struct.iter_unpack("<12x9f2x", data[84:]):
+        a, b, c = face[:3], face[3:6], face[6:]
+        points.update((a,b,c))
+        volumes.append(sum(a[i]*(b[(i+1)%3]*c[(i+2)%3] - b[(i+2)%3]*c[(i+1)%3])
+                           for i in range(3)) / 6)
+    corners = {(x,y,z) for x in (-60,60) for y in (-30,30) for z in (0,6)}
+    corners.update((x+dx,y,z) for x in (-30,0,30) for dx in (-4,4)
+                   for y in (-4,4) for z in (0,6))
+    require(corners <= points, "Missing expected plate or opening corners")
+    require(all(abs(x)<=60 and abs(y)<=30 and 0<=z<=6 for x,y,z in points),
+            "Vertex outside plate bounds")
+    require(math.isclose(math.fsum(volumes),42048,abs_tol=0.001), "Wrong signed volume")
+
+
 def check(step, path):
     path = Path(path)
-    if step == "plan":
+    if step == "sample-plate":
+        check_sample_plate(path)
+    elif step == "plan":
         plan = json.loads(path.read_text())
         for style in ("A","B"):
             row = plan[style]
@@ -71,7 +93,7 @@ def check(step, path):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("step", choices=["plan","review","batch","mesh","slice","print"])
+    p.add_argument("step", choices=["sample-plate","plan","review","batch","mesh","slice","print"])
     p.add_argument("path")
     a = p.parse_args()
     try:

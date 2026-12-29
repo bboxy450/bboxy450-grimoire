@@ -51,19 +51,47 @@ Give it one .den spec with an intent, acceptance check and numbered steps. Put P
 
 [License](LICENSE) and [credit](ATTRIBUTION.md)
 
-## 02  [3D builds](3d-builds.den)
+## 02  [3D modeling](3d-modeling.den)
 
 ![Projected view of the sample plate with three square holes](plate.svg)
 
-Start with a dimensioned plate, generate a solid and load its triangles into the Singularity WASM viewer. Run the following from the checkout with a fresh output path.
+Choose one source per design. Python coordinates the compiler, checks and WASM viewer.
+
+| Source | When to use it | Compile the sample into a fresh path |
+| --- | --- | --- |
+| [OpenSCAD](https://openscad.org/) | Simple dimensioned parts, cutouts and repeated features | `openscad --export-format binstl -o sample.stl plate.scad` |
+| [CadQuery](https://cadquery.readthedocs.io/en/latest/intro.html) | Python calculations, STEP exchange or sections | `uv run --python 3.12 plate.py plate-v1` |
+
+Run `python3 check.py sample-plate sample.stl` on the default OpenSCAD output. For CadQuery use `plate-v1/plate.stl`. Follow modeling step 03 to build the WASM viewer. Drag to orbit, zoom with plus or minus and press R to reset.
+
+Record the source revision, exact tool versions, parameters and flags. Use `make test-cad` with both compilers available. Override the executable with `OPENSCAD=/path/to/openscad`. This checks the reference geometry and repeat STL bytes within each toolchain. Triangle order can vary between compilers. STEP headers can carry timestamps. Review the new bytes after changing tools.
+
+## 03  [3D printing](3d-printing.den)
+
+Start from an existing closed binary STL in mm. No CAD runtime required. Use a trusted machine profile and a fresh output.
 
 ```sh
-uv run --python 3.12 plate.py /tmp/plate-v1 --width 120 --holes 3
+python3 printing.py sample.stl job-v1.gcode --profile machine.ini
 ```
 
-Inspect the STEP, STL, projected SVG and mid-plane section. The example uses square openings. The viewer uses the binary STL from CadQuery. Follow step 03 to build the viewer and check it with Node. The generated kit stays local. No strength or machine compatibility claim is implied.
+Inspect the actual toolpath before dispatch through your machine controls. Follow an active job with the read-only [Moonraker subscriber](monitor.py). No automatic print start.
 
-Use a trusted PrusaSlicer profile with the optional slicer arguments in the workbook. Print dispatch stays with the machine operator. The independent read-only subscriber uses [Moonraker subscriptions](https://moonraker.readthedocs.io/en/latest/external_api/printer/) and exits on a terminal state or timeout. Start it during an active print. Reconnect manually after a disconnect.
+## 04  [3D vibe manufacturing](3d-vibe-manufacturing.den)
+
+Run the two workbooks at the same Git revision. Retain the viewer kit through slicing.
+
+```mermaid
+flowchart LR
+  A[Model source] --> B[Checked STL]
+  B --> C[WASM inspection]
+  C --> D{Same STL bytes?}
+  B --> D
+  D -->|Yes| E[Slice and inspect]
+  D -->|No| C
+  E --> F[Printer controls and events]
+```
+
+Use `--reviewed plate-view/src/model.stl` to require the same bytes that the viewer embedded. Keep that copy unchanged. A mismatch stops the slicer. [3D builds](3d-builds.den) remains a pointer for existing links.
 
 ## Repositories
 

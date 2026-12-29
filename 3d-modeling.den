@@ -1,0 +1,39 @@
+module workbooks.`3d-modeling`
+
+spec ThreeDModeling {
+  title "3D modeling"
+  intent "Create a dimensioned solid and a WASM viewer of its actual triangles."
+  status accepted
+  acceptance "Check the exported mesh and section, test camera interaction and retain the exact mesh displayed."
+  body """
+    01 / Specify the part
+    Choose units, fit, clearances and material. Record one change per revision. Use a fresh output folder and a new viewer name. Run examples in Singularity python_execute from a trusted workbook checkout inside the active workspace.
+
+    02 / Compile one source
+    Prefer OpenSCAD for simple solids, cutouts and patterns. Edit plate.scad or override parameters with -D.
+        sh("mkdir plate-v1 && openscad --export-format binstl -o plate-v1/plate.stl plate.scad", check=True)
+    For Python, STEP and sections use CadQuery instead. Its command creates the folder.
+        sh("uv run --python 3.12 plate.py plate-v1 --width 120 --depth 60 --thick 6 --holes 3 --hole 8", check=True)
+    Use one source per revision. Any CAD tool can supply a binary STL in mm. Save source, parameters, compiler version and flags.
+        sh("python3 check.py mesh plate-v1/plate.stl", check=True)
+    For the unmodified sample also run
+        sh("python3 check.py sample-plate plate-v1/plate.stl", check=True)
+    Check the specified corners, bounds and 42,048 cubic mm of signed volume. With CadQuery also check STEP volume and four mid-plane contours. A truncated STL must fail. Replace the sample checks when changing the design. These checks cannot certify strength.
+
+    03 / Render the mesh
+    Read viewer.py and viewer.rs. The CAD kit supplies the runtime. The custom renderer embeds the exported triangles and draws them with a depth buffer. It accepts binary STL up to 20,000 triangles.
+        import runpy
+        viewer = runpy.run_path("viewer.py")
+        built = viewer["build"](servitor, "plate-v1/plate.stl", "plate-view")
+        built.play
+    Open Play. Drag or use arrows to orbit. Use plus and minus to zoom, R to reset. Close the view to dismiss it. Check the underside and openings against the drawing.
+        sh("node verify-viewer.mjs plate-view/target/wasm32-unknown-unknown/release/plate_view.wasm", check=True)
+    Compare frames before and after motion and reset. A frozen camera must fail. The sample measures 120 × 60 × 6 mm. Triangle counts may vary by compiler.
+
+    04 / Keep the revision
+    Record the Play revision and retain plate-view/src/model.stl with the original STL. The former contains the bytes embedded during this build. Keep it unchanged. If you modify or simplify a mesh, rebuild and review again. Stop here for modeling only.
+
+    Origin https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+    Please retain credit.
+  """
+}

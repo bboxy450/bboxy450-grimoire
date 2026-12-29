@@ -10,7 +10,6 @@ https://github.com/bboxy450/bboxy450-singularity/tree/main/crates/bboxy450-servi
 import argparse
 import math
 from pathlib import Path
-import subprocess
 import cadquery as cq
 
 def plate(width=120, depth=60, thick=6, holes=3, hole=8):
@@ -49,8 +48,5 @@ if __name__ == "__main__":
     model = plate(a.width, a.depth, a.thick, a.holes, a.hole)
     export(a.folder, model, a.thick, a.holes)
     if a.profile:
-        output = a.folder / "plate.gcode"
-        subprocess.run([a.slicer, "--load", a.profile.resolve(strict=True), "--export-gcode",
-                        "--output", output.resolve(), (a.folder / "plate.stl").resolve()], check=True)
-        if not output.stat().st_size:
-            raise ValueError("Empty toolpath")
+        from printing import slice_mesh
+        slice_mesh(a.folder / "plate.stl", a.folder / "plate.gcode", a.profile, a.slicer)

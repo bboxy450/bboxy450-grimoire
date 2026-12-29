@@ -49,7 +49,34 @@ class Workbooks(unittest.TestCase):
             (d/"src").mkdir()
             model = d/"plate.stl"
             check("mesh", model)
-            self.assertIn("72 TRI",prepare(model,d))
+            check("sample-plate", model)
+            self.assertIn(" TRI",prepare(model,d))
+            from printing import slice_mesh
+            from unittest.mock import patch
+            reviewed = d/"src/model.stl"
+            profile = d/"test.ini"
+            profile.write_text("layer_height = 0.2")
+            job = d/"test.gcode"
+            def fake(argv, **kwargs):
+                self.assertEqual(Path(argv[-1]).read_bytes(), reviewed.read_bytes())
+                Path(argv[-2]).write_text("G1 Z0.2\nG1 X2 E1\n")
+            with patch("printing.subprocess.run", side_effect=fake) as run:
+                slice_mesh(model, job, profile, reviewed=reviewed)
+                self.assertTrue(job.exists())
+                with self.assertRaises(FileExistsError):
+                    slice_mesh(model, job, profile)
+                original = model.read_bytes()
+                model.write_bytes(b"X" + original[1:])
+                with self.assertRaisesRegex(ValueError, "differs"):
+                    slice_mesh(model, d/"changed.gcode", profile, reviewed=reviewed)
+                run.assert_called_once()
+                with patch("printing.subprocess.run") as empty:
+                    def incomplete(argv, **kwargs):
+                        Path(argv[-2]).write_text("G1 Z0.2")
+                    empty.side_effect = incomplete
+                    with self.assertRaisesRegex(ValueError, "extrusion"):
+                        slice_mesh(model, d/"incomplete.gcode", profile)
+                    self.assertFalse((d/"incomplete.gcode").exists())
             model.write_bytes(model.read_bytes()[:-1])
             for func in (lambda:check("mesh",model),lambda:prepare(model,d)):
                 with self.assertRaises(ValueError):
