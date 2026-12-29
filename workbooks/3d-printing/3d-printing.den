@@ -12,7 +12,7 @@ spec ThreeDPrinting {
     A missing face must fail. Confirm dimensions, material, nozzle, clearances and bed limits for the intended printer.
 
     02 / Slice a snapshot
-        sh("python3 printing.py part.stl job-v1.gcode --profile machine.ini --slicer prusa-slicer", check=True)
+        sh("python3 workbooks/3d-printing/printing.py part.stl job-v1.gcode --profile machine.ini --slicer prusa-slicer", check=True)
         sh("python3 check.py slice job-v1.gcode", check=True)
     Save the printed STL and G-code digests, slicer version and profile revision. Add --reviewed path/to/model.stl to compare against a viewer copy. The adapter checks and slices the same snapshot, refuses overwrites and checks text G-code before saving. A Z-only file must fail. Other slicers need matching output checks.
 
@@ -21,7 +21,7 @@ spec ThreeDPrinting {
 
     04 / Observe
     On an authorized Moonraker endpoint start the read-only subscriber during an active print. Use a fresh log. Closing it stops observation only.
-        sh("uv run monitor.py ws://127.0.0.1:7125/websocket > job-v1.jsonl", timeout_ms=1820000, check=True)
+        sh("uv run workbooks/3d-printing/monitor.py ws://127.0.0.1:7125/websocket > job-v1.jsonl", timeout_ms=1820000, check=True)
         sh("python3 check.py print job-v1.jsonl", check=True)
     Match the final filename to the intended job. An error or cancellation must fail. Disconnect or timeout leaves the result unknown. Inspect the physical part separately.
 

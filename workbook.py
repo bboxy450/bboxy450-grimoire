@@ -8,7 +8,7 @@ import re
 def init(name, steps):
     if not steps or len(set(steps)) != len(steps):
         raise ValueError("Choose at least one step and give each a unique name")
-    if any(not re.fullmatch("[a-z][a-z0-9-]*", s) for s in [name, *steps]):
+    if any(not re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", s) for s in [name, *steps]):
         raise ValueError("Use lowercase names with digits or hyphens")
     title = name.replace("-", " ").title()
     blocks = []
@@ -27,7 +27,9 @@ def init(name, steps):
               '  status draft\n'
               '  acceptance "Every step passes its check and rejects its broken control"\n'
               '  body """\n' + "\n\n".join(blocks) + '\n  """\n}\n')
-    path = Path(name + ".den")
+    folder = Path("workbooks") / name
+    folder.mkdir(parents=True)
+    path = folder / (name + ".den")
     with path.open("x", encoding="utf-8") as f:
         f.write(record)
     return path

@@ -48,5 +48,7 @@ if __name__ == "__main__":
     model = plate(a.width, a.depth, a.thick, a.holes, a.hole)
     export(a.folder, model, a.thick, a.holes)
     if a.profile:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "3d-printing"))
         from printing import slice_mesh
         slice_mesh(a.folder / "plate.stl", a.folder / "plate.gcode", a.profile, a.slicer)

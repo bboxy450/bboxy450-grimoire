@@ -4,12 +4,16 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+
+for folder in ("3d-modeling", "3d-printing"):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "workbooks" / folder))
 
 class Workbooks(unittest.TestCase):
     def test_video(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "drafts"
-            result = subprocess.check_output(["uv", "run", "video.py", "--demo", out])
+            result = subprocess.check_output(["uv", "run", "workbooks/video-editing/video.py", "--demo", out])
             self.assertEqual(result.count(b"144 frames"), 2)
             a, b = [(out / (x + ".jpg")).read_bytes() for x in "AB"]
             self.assertNotEqual(a, b)
@@ -31,16 +35,45 @@ class Workbooks(unittest.TestCase):
                 sources.read(tmp, "../hello.den")
             with patch("sources.command", return_value=b'{"Contents":[{"Key":"team/a.den"}]}'):
                 self.assertEqual(sources.read("s3://bucket/team"), ["a.den"])
-            with patch("sources.command", return_value=b'[{"type":"file","name":"private.den"}]'):
+            with patch("sources.command", return_value=b'{"tree":[{"type":"blob","mode":"100644","path":"private.den"}]}'):
                 self.assertEqual(sources.read("github://team/books"), ["private.den"])
             with patch("sources.urlopen") as opener:
                 opener.return_value.__enter__.return_value.read.return_value = b'["a.den","../b.den"]'
                 self.assertEqual(sources.read("https://example.org/index.json"), ["a.den"])
 
+    def test_nested_sources(self):
+        import sources
+        from unittest.mock import patch
+        name = "workbooks/example/example.den"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p = root/name
+            p.parent.mkdir(parents=True)
+            p.write_text("sample")
+            self.assertEqual(sources.read(tmp), [name])
+            self.assertEqual(sources.read(tmp, name), "sample")
+            self.assertEqual(sources.read(tmp, p.name), "sample")
+            (root/"workbooks/link").symlink_to(p.parent, target_is_directory=True)
+            for bad in ["workbooks/link/example.den", "/abs.den", "workbooks/../x.den", "a//x.den"]:
+                with self.assertRaises(ValueError):
+                    sources.read(tmp, bad)
+            (root/"workbooks/other").mkdir()
+            (root/"workbooks/other/example.den").write_text("other")
+            with self.assertRaisesRegex(ValueError,"Ambiguous"):
+                sources.read(tmp, "example.den")
+        with patch("sources.command",return_value=b'{"tree":[{"type":"blob","mode":"100644","path":"workbooks/example/example.den"}]}'):
+            self.assertEqual(sources.read("github://team/books"),[name])
+        with patch("sources.command",return_value=b'{"Contents":[{"Key":"team/workbooks/example/example.den"}]}') as cli:
+            self.assertEqual(sources.read("s3://bucket/team"),[name])
+            self.assertNotIn("--delimiter", cli.call_args.args)
+        with patch("sources.urlopen") as opener:
+            opener.return_value.__enter__.return_value.read.return_value = b'["workbooks/example/example.den","../bad.den"]'
+            self.assertEqual(sources.read("https://example.org/index.json"),[name])
+
     def test_solid(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp) / "plate"
-            cmd = ["uv", "run", "--python", "3.12", "plate.py", d]
+            cmd = ["uv", "run", "--python", "3.12", "workbooks/3d-modeling/plate.py", d]
             self.assertIn(b"42048.00", subprocess.check_output(cmd))
             for file in ["plate.stl","plate.step","plate.svg","section.svg"]:
                 self.assertGreater((d / file).stat().st_size, 100)
@@ -112,7 +145,7 @@ class Workbooks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cmd = ["python3", str(Path("workbook.py").resolve()), "init", "sample", "collect", "build"]
             subprocess.check_output(cmd,cwd=tmp)
-            path = Path(tmp)/"sample.den"
+            path = Path(tmp)/"workbooks/sample/sample.den"
             self.assertEqual(path.read_text().count("Control —"), 2)
             self.assertNotEqual(subprocess.run(cmd,cwd=tmp,capture_output=True).returncode, 0)
 

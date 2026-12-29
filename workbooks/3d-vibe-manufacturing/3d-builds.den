@@ -6,9 +6,9 @@ spec ThreeDBuilds {
   status accepted
   acceptance "Locate the current workbooks before executing a step."
   body """
-    The combined workflow now lives in 3d-vibe-manufacturing.den.
-    Use 3d-modeling.den for design and the WASM viewer.
-    Use 3d-printing.den for slicing and monitoring an existing STL.
+    The combined workflow now lives in workbooks/3d-vibe-manufacturing/3d-vibe-manufacturing.den.
+    Use workbooks/3d-modeling/3d-modeling.den for design and the WASM viewer.
+    Use workbooks/3d-printing/3d-printing.den for slicing and monitoring an existing STL.
 
     Origin https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
     Please retain credit.

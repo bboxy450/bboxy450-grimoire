@@ -20,19 +20,32 @@ def sources(path=None):
 def command(*args):
     return subprocess.check_output(args, timeout=30, stdin=subprocess.DEVNULL)
 
+WORKBOOK = re.compile(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.den")
+
 def read(source, name=None):
-    """Return a list of root .den names, or the UTF-8 text of one file."""
-    if name is not None and not re.fullmatch(r"[A-Za-z0-9_-]+\.den", name):
-        raise ValueError("Use a root workbook filename")
+    """List relative paths. A unique short filename also works for existing callers."""
+    if name is not None:
+        if not WORKBOOK.fullmatch(name):
+            raise ValueError("Use a relative workbook path")
+        if "/" not in name:
+            paths = read(source)
+            if name not in paths:
+                matches = [p for p in paths if p.endswith("/" + name)]
+                if len(matches) > 1:
+                    raise ValueError("Ambiguous filename. Use the full path.")
+                if not matches:
+                    raise FileNotFoundError(name)
+                name = matches[0]
     u = urlsplit(source)
     if source.startswith(("/", "~/")):
         root = Path(source).expanduser().resolve(strict=True)
         if name:
             path = root / name
-            if path.is_symlink():
-                raise ValueError("Choose a regular file")
+            if path.resolve() != path or not path.is_file():
+                raise ValueError("Choose a regular file inside the source")
             return path.read_text(encoding="utf8")
-        names = [p.name for p in root.glob("*.den") if p.is_file() and not p.is_symlink()]
+        names = [p.relative_to(root).as_posix() for p in root.rglob("*.den")
+                 if p.is_file() and not p.is_symlink()]
     elif not u.hostname or u.username or u.password or u.query or u.fragment:
         raise ValueError("Provide a repository without credentials or query parameters")
     elif u.scheme == "github" or (u.scheme == "https" and u.hostname == "github.com"):
@@ -44,7 +57,12 @@ def read(source, name=None):
         if name:
             return command("gh", "api", "--hostname", "github.com", "-H",
                            "Accept: application/vnd.github.raw+json", endpoint).decode()
-        names = [x["name"] for x in json.loads(command("gh", "api", "--hostname", "github.com", endpoint)) if x["type"] == "file"]
+        tree = json.loads(command("gh", "api", "--hostname", "github.com",
+                                  f"repos/{repo}/git/trees/HEAD?recursive=1"))
+        if tree.get("truncated"):
+            raise ValueError("GitHub tree truncated. Use a local checkout.")
+        names = [x["path"] for x in tree["tree"] if x["type"] == "blob"
+                 and x["mode"] in ("100644", "100755")]
     elif u.scheme == "s3":
         prefix = u.path.strip("/")
         if prefix:
@@ -52,7 +70,7 @@ def read(source, name=None):
         if name:
             return command("aws", "s3", "cp", source.rstrip("/") + "/" + name, "-").decode()
         result = command("aws", "s3api", "list-objects-v2", "--bucket", u.netloc,
-                         "--prefix", prefix, "--delimiter", "/", "--output", "json")
+                         "--prefix", prefix, "--output", "json")
         names = [x["Key"][len(prefix):] for x in json.loads(result).get("Contents", [])]
     elif u.scheme == "https":
         url = source.rsplit("/", 1)[0] + "/" + name if name else source
@@ -69,7 +87,7 @@ def read(source, name=None):
             raise ValueError("Expected a JSON array of filenames")
     else:
         raise ValueError("Unsupported source")
-    return sorted(n for n in names if re.fullmatch(r"[A-Za-z0-9_-]+\.den", n))
+    return sorted(n for n in names if isinstance(n, str) and WORKBOOK.fullmatch(n))
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
