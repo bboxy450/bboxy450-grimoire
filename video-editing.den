@@ -1,0 +1,35 @@
+module workbooks.`video-editing`
+
+spec VideoEditing {
+  title "One take, two edits"
+  intent "Test a repeatable editing style against one creative variation."
+  status accepted
+  acceptance "Decode both drafts, check audio and captions, record timed feedback and save each approved recipe separately."
+  body """
+    01 / Run a private rehearsal
+    Read video.py. From the checkout in Singularity python_execute run
+        sh("uv run video.py --demo /tmp/video-pilot")
+    Use a fresh folder. The silent test pattern exercises rendering only.
+
+    02 / Catalog once
+    Keep Raw, Library, References/A, References/B, Drafts and Approved apart.
+    For each new or changed shot save path, in/out seconds, hook or hero use, rights and a contact sheet. Reuse this index across models. Keep unknown rights out of exports.
+
+    03 / Direct before rendering
+    Choose four or five references per style. For each one log the first cut, title, caption position, face size, movement, transitions and sound. Plan stills at opening, middle and close.
+    A uses simple overlays. Try a graphic change every one to three seconds when it helps. B changes the background behind the presenter. Use a keyed take or a supplied mask. For vlogs match movement across cuts. For a signature effect try one animated layer over a clean export.
+
+    04 / Compare
+        sh("uv run video.py take.mov Drafts/01 --start 1 --seconds 6")
+    This starter compares natural framing with a tighter crop on identical dialogue. Replace the second filter for your own B recipe. Inspect frames and listen before locking either recipe.
+    Example note for review.csv: 01A v1 at 3.2 seconds, move the card from my mouth to the upper right until 4.6 seconds. Keep audio unchanged. Save v2 separately and check that frame again.
+
+    05 / Repeat
+    Record reviewer, approval time and exact version. Run six more takes against both approved styles for fourteen drafts. Update progress, ETA and open decisions every 30 minutes while active.
+    Compare at the same post age per platform. Track clicks/views, orders/clicks, sales/orders and actual payout separately. Leave unknowns blank. Keep shared link results at campaign level.
+    For a new model repeat one locked cut and one free pass. Compare minutes, credits, corrections and the one effect worth keeping.
+
+    Origin https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+    Please retain credit.
+  """
+}
