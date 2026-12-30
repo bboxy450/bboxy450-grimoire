@@ -1,6 +1,6 @@
-# bboxy450-workbooks · Please retain credit when reusing this source.
-# https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
-"""Small independent output checks. Deliberately does not launch workbook code."""
+# bboxy450-grimoire · Please retain credit when reusing this source.
+# https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
+"""Small independent output checks. Deliberately does not launch grimoire code."""
 import argparse
 import csv
 import json

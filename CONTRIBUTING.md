@@ -1,10 +1,10 @@
-# Extract a workflow into a workbook
+# Extract a workflow into a grimoire
 
 Start with a real example someone could repeat. A transcript, a screen recording, a lab notebook or a sequence of terminal commands can all work. Your job is to find what changes at each step and how another person could check it.
 
 ## 1. Choose one result
 
-Write a sentence that names the input, the outcome and where the workbook stops. For example, “Given a printer event log, determine whether the printer reported completion for the requested job.” Checking the dimensions of the physical part is a separate task.
+Write a sentence that names the input, the outcome and where the grimoire stops. For example, “Given a printer event log, determine whether the printer reported completion for the requested job.” Checking the dimensions of the physical part is a separate task.
 
 Save the source title, author, URL or revision and the relevant timestamp when available. If the original is private, describe the method in your own words and make a synthetic example. Keep raw transcripts, private files, paths, keys and account details out of Git. Read [the credit policy](ATTRIBUTION.md) and [license](LICENSE) before reusing material.
 
@@ -18,17 +18,17 @@ Suppose a demonstration says “I wait for the printer to finish, then check the
 | The printer says it finished | A completion event for the requested filename | Give the checker a completed event for a different job. It must reject it. |
 | The part fits | A measured dimension and tolerance | A person measures the part. A completion event cannot establish fit. |
 
-Keep a tool choice separate from the result it must produce. For example, [modeling](workbooks/3d-modeling/3d-modeling.den) can use OpenSCAD or CadQuery. Both have to pass the same geometry checks. When an existing workbook already produces the input you need, link to its step and name the exact file or value you consume. See [the manufacturing example](workbooks/3d-vibe-manufacturing/3d-vibe-manufacturing.den).
+Keep a tool choice separate from the result it must produce. For example, [modeling](grimoire/3d-modeling/3d-modeling.den) can use OpenSCAD or CadQuery. Both have to pass the same geometry checks. When an existing grimoire already produces the input you need, link to its step and name the exact file or value you consume. See [the manufacturing example](grimoire/3d-vibe-manufacturing/3d-vibe-manufacturing.den).
 
 ## 3. Generate a draft
 
 From the repository root, use a short lowercase name and unique step names.
 
 ```sh
-python3 workbook.py init print-confirmation capture match inspect
+python3 grimoire.py init print-confirmation capture match inspect
 ```
 
-This creates `workbooks/print-confirmation/print-confirmation.den`. The initializer refuses existing folders. Replace every prompt in the draft, including intent and acceptance. Keep the draft status until the described checks work.
+This creates `grimoire/print-confirmation/print-confirmation.den`. The initializer refuses existing folders. Replace every prompt in the draft, including intent and acceptance. Keep the draft status until the described checks work.
 
 For each step, give the next reader enough information to run it independently.
 
@@ -44,11 +44,11 @@ Use any language or system. Python is the common way to drive tools in Singulari
 
 ## 4. Prove one step before expanding it
 
-Here is a complete exercise for the **match** step. Save this as `workbooks/print-confirmation/match.py` after creating the draft.
+Here is a complete exercise for the **match** step. Save this as `grimoire/print-confirmation/match.py` after creating the draft.
 
 ```python
-# bboxy450-workbooks. Please keep the credit attached.
-# https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+# bboxy450-grimoire. Please keep the credit attached.
+# https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
 import json
 import sys
 from pathlib import Path
@@ -73,7 +73,7 @@ Create two synthetic logs in a temporary directory. Both report completion. Only
 demo=$(mktemp -d)
 printf '%s\n' '{"filename":"plate.gcode","state":"complete"}' > "$demo/good.jsonl"
 printf '%s\n' '{"filename":"other.gcode","state":"complete"}' > "$demo/wrong.jsonl"
-python3 workbook.py verify "$demo/good.jsonl" "$demo/wrong.jsonl" python3 workbooks/print-confirmation/match.py plate.gcode '{input}'
+python3 grimoire.py verify "$demo/good.jsonl" "$demo/wrong.jsonl" python3 grimoire/print-confirmation/match.py plate.gcode '{input}'
 ```
 
 The runner replaces `{input}` with each file path. Expect exit 0 for the matching job and 1 for the other. The runner itself must exit 0. Reserve exit 2 for missing evidence or setup errors. Read the diagnostic to confirm the intended defect caused the failure. An always-successful checker must fail this exercise.
@@ -82,9 +82,9 @@ This example trusts the order of the supplied log and assumes unique job filenam
 
 ## 5. Package and submit
 
-Put the Den file, implementation, small examples and any viewer source in one `workbooks/<slug>/` folder. Keep tests in `tests/`. Put optional plugin source beside its workbook with build instructions, required grants, a checksum and removal steps. Leave generated kits, build outputs, device profiles and private logs outside the contribution.
+Put the Den file, implementation, small examples and any viewer source in one `grimoire/<slug>/` folder. Keep tests in `tests/`. Put optional plugin source beside its grimoire with build instructions, required grants, a checksum and removal steps. Leave generated kits, build outputs, device profiles and private logs outside the contribution.
 
-1. Link the workbook in the [catalog](README.md). Use root-relative commands and links relative to the document containing them.
+1. Link the grimoire in the [catalog](README.md). Use root-relative commands and links relative to the document containing them.
 2. Add an unattended test with a passing example and a broken control. Run `make test`. For a change to the reference CAD geometry, run `make test-cad` too.
 3. From the checkout in Singularity, run the following in `python_execute` with your own slug.
 
@@ -92,7 +92,7 @@ Put the Den file, implementation, small examples and any viewer source in one `w
 import sources
 from pathlib import Path
 
-name = "workbooks/print-confirmation/print-confirmation.den"
+name = "grimoire/print-confirmation/print-confirmation.den"
 assert name in sources.read(str(Path.cwd()))
 assert den.check(str(Path(name).resolve()))["sound"]
 ```

@@ -1,5 +1,5 @@
-# bboxy450-workbooks · Please retain credit when reusing this source.
-# https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+# bboxy450-grimoire · Please retain credit when reusing this source.
+# https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
 """Load from a trusted checkout in python_execute. No external dependencies."""
 import math
 from pathlib import Path

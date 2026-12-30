@@ -1,5 +1,5 @@
-// bboxy450-workbooks. Please retain credit.
-// https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+// bboxy450-grimoire. Please retain credit.
+// https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const wasm = new WebAssembly.Module(fs.readFileSync(process.argv[2]))

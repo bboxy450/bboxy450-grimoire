@@ -1,17 +1,17 @@
-# bboxy450 Workbooks
+# bboxy450 Grimoire
 
-Executable guides for [Singularity](https://github.com/bboxy450/bboxy450-singularity). Each workbook keeps its steps, examples and code together. Read the guide first, then run the steps from the repository root.
+A collection of executable spells for [Singularity](https://github.com/bboxy450/bboxy450-singularity). Each spell keeps its steps, examples and code together. Read the guide first, then run the steps from the repository root.
 
-| Workbook | What you can do |
+| Spell | What you can do |
 | --- | --- |
-| [Video editing](workbooks/video-editing/video-editing.den) | Cut one take two ways and compare timestamped feedback. |
-| [3D modeling](workbooks/3d-modeling/3d-modeling.den) | Compile a design, check its geometry and inspect the mesh in a WASM viewer. |
-| [3D printing](workbooks/3d-printing/3d-printing.den) | Slice an existing STL and monitor a print. |
-| [3D vibe manufacturing](workbooks/3d-vibe-manufacturing/3d-vibe-manufacturing.den) | Connect modeling to printing and check that the slicer receives the reviewed mesh. |
+| [Video editing](grimoire/video-editing/video-editing.den) | Cut one take two ways and compare timestamped feedback. |
+| [3D modeling](grimoire/3d-modeling/3d-modeling.den) | Compile a design, check its geometry and inspect the mesh in a WASM viewer. |
+| [3D printing](grimoire/3d-printing/3d-printing.den) | Slice an existing STL and monitor a print. |
+| [3D vibe manufacturing](grimoire/3d-vibe-manufacturing/3d-vibe-manufacturing.den) | Connect modeling to printing and check that the slicer receives the reviewed mesh. |
 
-[Extract a workflow into a workbook](CONTRIBUTING.md) · [Browse the folders](workbooks/) · [Source credits](ATTRIBUTION.md) · [License](LICENSE)
+[Grimoire skill](SKILL.md) · [Share a spell](CONTRIBUTING.md) · [Browse the folders](grimoire/) · [Source credits](ATTRIBUTION.md) · [License](LICENSE)
 
-## Try a workbook
+## Try a spell
 
 From a trusted checkout with Python 3.11+, uv and Make, run `make test` for unattended examples. The first run downloads dependencies. No printer or private media is required.
 
@@ -22,18 +22,18 @@ from pathlib import Path
 import tempfile
 import shlex
 
-guide = Path("workbooks/video-editing/video-editing.den")
+guide = Path("grimoire/video-editing/video-editing.den")
 assert den.check(str(guide.resolve()))["sound"]
 out = Path(tempfile.mkdtemp()) / "drafts"
 sh(shlex.join(["uv", "run", str(guide.with_name("video.py")), "--demo", str(out)]), check=True)
 str(out)
 ```
 
-For planning and review files, see the [video input examples](workbooks/video-editing/README.md). For compiler options and repeatability checks, see the [modeling notes](workbooks/3d-modeling/README.md).
+For planning and review files, see the [video input examples](grimoire/video-editing/README.md). For compiler options and repeatability checks, see the [modeling notes](grimoire/3d-modeling/README.md).
 
 ## Repositories
 
-In Singularity Settings open Workbooks. The last blank row adds a source. Press Enter to save an edit. Clear a row to remove it. The official collection is prefilled when the setting is absent. Clearing the list disables all sources, including this one.
+In Singularity Settings open Grimoire. The last blank row adds a source. Press Enter to save an edit. Clear a row to remove it. The official collection is prefilled when the setting is absent. Clearing the list disables all sources, including this one.
 
 From this checkout run `python3 sources.py` to list saved sources, `python3 sources.py 0` for the first collection and `python3 sources.py 0 video-editing.den` to read a guide. None of these commands executes downloaded files. The reader uses the local Settings file at `~/.config/bboxy/config.toml`.
 
@@ -44,4 +44,4 @@ From this checkout run `python3 sources.py` to list saved sources, `python3 sour
 | https://example.org/books/index.json | JSON array of paths relative to the index |
 | ~/Documents/Books | Local directory, including a synced private checkout |
 
-Keep secrets and signed URLs out of Settings. Use a local mirror for other providers. The reader lists relative paths. A bare filename works when unique. Use the full listed path for duplicates. Install companion scripts only from a reviewed revision. To restore the official source add `github://bboxy450/bboxy450-workbooks`.
+Keep secrets and signed URLs out of Settings. Use a local mirror for other providers. The reader lists relative paths. A bare filename works when unique. Use the full listed path for duplicates. Install companion scripts only from a reviewed revision. To restore the official source add `github://bboxy450/bboxy450-grimoire`.

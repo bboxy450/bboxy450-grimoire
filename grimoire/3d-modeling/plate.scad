@@ -1,5 +1,5 @@
-// bboxy450-workbooks. Please keep credit with the model.
-// https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+// bboxy450-grimoire. Please keep credit with the model.
+// https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
 // Same millimetre dimensions as plate.py and the Singularity CAD kit.
 width = 120;
 depth = 60;

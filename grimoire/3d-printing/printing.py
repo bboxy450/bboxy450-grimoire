@@ -1,5 +1,5 @@
-# bboxy450-workbooks · Please retain credit when reusing this source.
-# https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+# bboxy450-grimoire · Please retain credit when reusing this source.
+# https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
 """Slice a checked binary STL. No CAD runtime or printer connection required."""
 import argparse
 from hashlib import sha256

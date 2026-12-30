@@ -1,8 +1,8 @@
 # /// script
 # dependencies = ["websockets>=14,<17"]
 # ///
-# bboxy450-workbooks · Please retain credit when reusing this source.
-# https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+# bboxy450-grimoire · Please retain credit when reusing this source.
+# https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
 """Read-only Moonraker event subscriber. No print or motion commands."""
 import json
 import sys

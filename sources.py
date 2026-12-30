@@ -1,6 +1,6 @@
-# bboxy450-workbooks · Please retain credit when reusing this source.
-# https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
-"""Read workbook sources selected in Settings. Never import remote code."""
+# bboxy450-grimoire · Please retain credit when reusing this source.
+# https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
+"""Read grimoire sources selected in Settings. Never import remote code."""
 import argparse
 import json
 from pathlib import Path
@@ -10,23 +10,23 @@ import tomllib
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
-DEFAULT = "github://bboxy450/bboxy450-workbooks"
+DEFAULT = "github://bboxy450/bboxy450-grimoire"
 
 def sources(path=None):
     path = path or Path.home() / ".config/bboxy/config.toml"
     doc = tomllib.loads(path.read_text()) if path.exists() else {}
-    return doc.get("workbooks", {}).get("repositories", [DEFAULT])
+    return doc.get("grimoire", doc.get("workbooks", {})).get("repositories", [DEFAULT])
 
 def command(*args):
     return subprocess.check_output(args, timeout=30, stdin=subprocess.DEVNULL)
 
-WORKBOOK = re.compile(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.den")
+GRIMOIRE = re.compile(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.den")
 
 def read(source, name=None):
     """List relative paths. A unique short filename also works for existing callers."""
     if name is not None:
-        if not WORKBOOK.fullmatch(name):
-            raise ValueError("Use a relative workbook path")
+        if not GRIMOIRE.fullmatch(name):
+            raise ValueError("Use a relative grimoire path")
         if "/" not in name:
             paths = read(source)
             if name not in paths:
@@ -79,7 +79,7 @@ def read(source, name=None):
         with urlopen(url, timeout=15) as response:
             data = response.read(2_000_001)
         if len(data) > 2_000_000:
-            raise ValueError("Index or workbook exceeds 2 MB")
+            raise ValueError("Index or grimoire exceeds 2 MB")
         if name:
             return data.decode()
         names = json.loads(data)
@@ -87,7 +87,7 @@ def read(source, name=None):
             raise ValueError("Expected a JSON array of filenames")
     else:
         raise ValueError("Unsupported source")
-    return sorted(n for n in names if isinstance(n, str) and WORKBOOK.fullmatch(n))
+    return sorted(n for n in names if isinstance(n, str) and GRIMOIRE.fullmatch(n))
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()

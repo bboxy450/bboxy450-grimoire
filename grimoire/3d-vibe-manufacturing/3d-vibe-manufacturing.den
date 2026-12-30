@@ -1,4 +1,4 @@
-module workbooks.`3d-vibe-manufacturing`
+module grimoire.`3d-vibe-manufacturing`
 
 spec ThreeDVibeManufacturing {
   title "3D vibe manufacturing"
@@ -7,7 +7,7 @@ spec ThreeDVibeManufacturing {
   acceptance "Refuse a changed mesh before slicing. Keep the viewer revision, mesh and toolpath digests, job identity and physical inspection separate."
   body """
     01 / Model and inspect
-    Use the same repository revision for both workbooks. Run workbooks/3d-modeling/3d-modeling.den through step 04. Keep the original STL and the unchanged viewer kit. Inspect the actual Play revision before choosing it for manufacture.
+    Use the same repository revision for both grimoire. Run grimoire/3d-modeling/3d-modeling.den through step 04. Keep the original STL and the unchanged viewer kit. Inspect the actual Play revision before choosing it for manufacture.
         from pathlib import Path
         import shlex
         mesh = Path("plate-v1/plate.stl")
@@ -16,19 +16,19 @@ spec ThreeDVibeManufacturing {
     Use the actual paths for your design. The command below also enforces equality even if Python assertions are disabled.
 
     02 / Pass the exact revision to printing
-    Use the profile and machine checks from workbooks/3d-printing/3d-printing.den step 01. Replace machine.ini with a trusted local PrusaSlicer configuration. This invocation replaces the standalone slicing example in step 02.
-        args = ["python3", "workbooks/3d-printing/printing.py", str(mesh), "plate-v1/job-v1.gcode", "--profile", "machine.ini", "--reviewed", str(reviewed)]
+    Use the profile and machine checks from grimoire/3d-printing/3d-printing.den step 01. Replace machine.ini with a trusted local PrusaSlicer configuration. This invocation replaces the standalone slicing example in step 02.
+        args = ["python3", "grimoire/3d-printing/printing.py", str(mesh), "plate-v1/job-v1.gcode", "--profile", "machine.ini", "--reviewed", str(reviewed)]
         sh(shlex.join(args), check=True)
     Save the two digests with the Play revision. Changing even one STL byte must prevent a toolpath from being written. Return to modeling for a new revision if the geometry changes.
 
     03 / Inspect and observe
-    Continue with workbooks/3d-printing/3d-printing.den steps 03 and 04 using plate-v1/job-v1.gcode. Stop after slicing for a digital rehearsal. A checked toolpath, printer completion and a dimensionally acceptable part are three distinct results.
+    Continue with grimoire/3d-printing/3d-printing.den steps 03 and 04 using plate-v1/job-v1.gcode. Stop after slicing for a digital rehearsal. A checked toolpath, printer completion and a dimensionally acceptable part are three distinct results.
 
     Unattended rehearsal
         sh("make test", check=True)
     The test uses a temporary solid, the viewer input copy and a stand-in slicer. It exercises mismatched bytes, missing extrusion and reused output. Run the actual WASM and machine-specific checks above for a real revision.
 
-    Origin https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+    Origin https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
     Please retain credit.
   """
 }

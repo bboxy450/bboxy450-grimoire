@@ -1,5 +1,5 @@
-// bboxy450-workbooks. Keep credit with the renderer.
-// https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+// bboxy450-grimoire. Keep credit with the renderer.
+// https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
 // Adapted from bboxy450 Singularity's CAD kit (guest entry and input).
 // https://github.com/bboxy450/bboxy450-singularity/tree/main/crates/bboxy450-servitor-kit
 #![no_std]

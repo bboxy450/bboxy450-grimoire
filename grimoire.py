@@ -1,6 +1,6 @@
-# bboxy450-workbooks · Please retain credit when reusing this source.
-# https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
-"""Initialize a Den workbook. The scaffold has no permission to execute anything."""
+# bboxy450-grimoire · Please retain credit when reusing this source.
+# https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
+"""Initialize a Den grimoire. The scaffold has no permission to execute anything."""
 import argparse
 from pathlib import Path
 import re
@@ -21,13 +21,13 @@ def init(name, steps):
     Control — change one valid input or output to trigger that defect. Require a failing check.
     Evidence — retain the result, both exit codes and the exact revision.
     If unavailable — mark this step unverified. List any decision that needs human judgment.""")
-    record = (f"module workbooks.`{name}`\n\nspec Workbook{title.replace(' ', '')} {{\n"
+    record = (f"module grimoire.`{name}`\n\nspec Grimoire{title.replace(' ', '')} {{\n"
               f'  title "{title}"\n'
               '  intent "Replace this with the observable outcome"\n'
               '  status draft\n'
               '  acceptance "Every step passes its check and rejects its broken control"\n'
               '  body """\n' + "\n\n".join(blocks) + '\n  """\n}\n')
-    folder = Path("workbooks") / name
+    folder = Path("grimoire") / name
     folder.mkdir(parents=True)
     path = folder / (name + ".den")
     with path.open("x", encoding="utf-8") as f:

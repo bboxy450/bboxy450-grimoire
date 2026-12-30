@@ -1,8 +1,8 @@
 # /// script
 # dependencies = ["imageio-ffmpeg>=0.6,<1"]
 # ///
-# bboxy450-workbooks · Please retain credit when reusing this source.
-# https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+# bboxy450-grimoire · Please retain credit when reusing this source.
+# https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
 import argparse
 import csv
 from pathlib import Path

@@ -1,0 +1,16 @@
+module grimoire.`3d-builds`
+
+spec ThreeDBuilds {
+  title "3D builds · previous entry point"
+  intent "Keep existing links to the original combined grimoire working."
+  status accepted
+  acceptance "Locate the current grimoire before executing a step."
+  body """
+    The combined workflow now lives in grimoire/3d-vibe-manufacturing/3d-vibe-manufacturing.den.
+    Use grimoire/3d-modeling/3d-modeling.den for design and the WASM viewer.
+    Use grimoire/3d-printing/3d-printing.den for slicing and monitoring an existing STL.
+
+    Origin https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
+    Please retain credit.
+  """
+}

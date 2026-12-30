@@ -1,5 +1,5 @@
-# bboxy450-workbooks · Please retain credit when reusing this source.
-# https://github.com/bboxy450/bboxy450-workbooks/blob/main/ATTRIBUTION.md
+# bboxy450-grimoire · Please retain credit when reusing this source.
+# https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
 import subprocess
 import tempfile
 import unittest
@@ -7,13 +7,13 @@ from pathlib import Path
 import sys
 
 for folder in ("3d-modeling", "3d-printing"):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "workbooks" / folder))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "grimoire" / folder))
 
-class Workbooks(unittest.TestCase):
+class Grimoire(unittest.TestCase):
     def test_video(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "drafts"
-            result = subprocess.check_output(["uv", "run", "workbooks/video-editing/video.py", "--demo", out])
+            result = subprocess.check_output(["uv", "run", "grimoire/video-editing/video.py", "--demo", out])
             self.assertEqual(result.count(b"144 frames"), 2)
             a, b = [(out / (x + ".jpg")).read_bytes() for x in "AB"]
             self.assertNotEqual(a, b)
@@ -24,7 +24,9 @@ class Workbooks(unittest.TestCase):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp:
             config = Path(tmp) / "config.toml"
-            self.assertEqual(sources.sources(config), ["github://bboxy450/bboxy450-workbooks"])
+            self.assertEqual(sources.sources(config), ["github://bboxy450/bboxy450-grimoire"])
+            config.write_text("[grimoire]\nrepositories=[]\n")
+            self.assertEqual(sources.sources(config), [])
             config.write_text("[workbooks]\nrepositories=[]\n")
             self.assertEqual(sources.sources(config), [])
             path = Path(tmp) / "hello.den"
@@ -44,7 +46,7 @@ class Workbooks(unittest.TestCase):
     def test_nested_sources(self):
         import sources
         from unittest.mock import patch
-        name = "workbooks/example/example.den"
+        name = "grimoire/example/example.den"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             p = root/name
@@ -53,27 +55,27 @@ class Workbooks(unittest.TestCase):
             self.assertEqual(sources.read(tmp), [name])
             self.assertEqual(sources.read(tmp, name), "sample")
             self.assertEqual(sources.read(tmp, p.name), "sample")
-            (root/"workbooks/link").symlink_to(p.parent, target_is_directory=True)
-            for bad in ["workbooks/link/example.den", "/abs.den", "workbooks/../x.den", "a//x.den"]:
+            (root/"grimoire/link").symlink_to(p.parent, target_is_directory=True)
+            for bad in ["grimoire/link/example.den", "/abs.den", "grimoire/../x.den", "a//x.den"]:
                 with self.assertRaises(ValueError):
                     sources.read(tmp, bad)
-            (root/"workbooks/other").mkdir()
-            (root/"workbooks/other/example.den").write_text("other")
+            (root/"grimoire/other").mkdir()
+            (root/"grimoire/other/example.den").write_text("other")
             with self.assertRaisesRegex(ValueError,"Ambiguous"):
                 sources.read(tmp, "example.den")
-        with patch("sources.command",return_value=b'{"tree":[{"type":"blob","mode":"100644","path":"workbooks/example/example.den"}]}'):
+        with patch("sources.command",return_value=b'{"tree":[{"type":"blob","mode":"100644","path":"grimoire/example/example.den"}]}'):
             self.assertEqual(sources.read("github://team/books"),[name])
-        with patch("sources.command",return_value=b'{"Contents":[{"Key":"team/workbooks/example/example.den"}]}') as cli:
+        with patch("sources.command",return_value=b'{"Contents":[{"Key":"team/grimoire/example/example.den"}]}') as cli:
             self.assertEqual(sources.read("s3://bucket/team"),[name])
             self.assertNotIn("--delimiter", cli.call_args.args)
         with patch("sources.urlopen") as opener:
-            opener.return_value.__enter__.return_value.read.return_value = b'["workbooks/example/example.den","../bad.den"]'
+            opener.return_value.__enter__.return_value.read.return_value = b'["grimoire/example/example.den","../bad.den"]'
             self.assertEqual(sources.read("https://example.org/index.json"),[name])
 
     def test_solid(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp) / "plate"
-            cmd = ["uv", "run", "--python", "3.12", "workbooks/3d-modeling/plate.py", d]
+            cmd = ["uv", "run", "--python", "3.12", "grimoire/3d-modeling/plate.py", d]
             self.assertIn(b"42048.00", subprocess.check_output(cmd))
             for file in ["plate.stl","plate.step","plate.svg","section.svg"]:
                 self.assertGreater((d / file).stat().st_size, 100)
@@ -143,9 +145,9 @@ class Workbooks(unittest.TestCase):
 
     def test_init(self):
         with tempfile.TemporaryDirectory() as tmp:
-            cmd = ["python3", str(Path("workbook.py").resolve()), "init", "sample", "collect", "build"]
+            cmd = ["python3", str(Path("grimoire.py").resolve()), "init", "sample", "collect", "build"]
             subprocess.check_output(cmd,cwd=tmp)
-            path = Path(tmp)/"workbooks/sample/sample.den"
+            path = Path(tmp)/"grimoire/sample/sample.den"
             self.assertEqual(path.read_text().count("Control —"), 2)
             self.assertNotEqual(subprocess.run(cmd,cwd=tmp,capture_output=True).returncode, 0)
 
@@ -175,7 +177,7 @@ class Workbooks(unittest.TestCase):
             good, bad = [Path(tmp)/name for name in ("good", "bad")]
             good.write_text('{"filename":"demo","state":"complete"}')
             bad.write_text('{"filename":"demo","state":"error"}')
-            cmd = ["python3","workbook.py","verify",good,bad]
+            cmd = ["python3","grimoire.py","verify",good,bad]
             log = subprocess.check_output(cmd + ["python3","check.py","print","{input}"])
             self.assertIn(b'"actual": 1',log)
             for always in ("0","1","2"):

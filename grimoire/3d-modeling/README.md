@@ -6,8 +6,8 @@ Choose one source per design. Python coordinates the compiler, checks and WASM v
 
 | Source | When to use it | Compile the sample into a fresh path |
 | --- | --- | --- |
-| [OpenSCAD](https://openscad.org/) | Simple dimensioned parts, cutouts and repeated features | `openscad --export-format binstl -o sample.stl workbooks/3d-modeling/plate.scad` |
-| [CadQuery](https://cadquery.readthedocs.io/en/latest/intro.html) | Python calculations, STEP exchange or sections | `uv run --python 3.12 workbooks/3d-modeling/plate.py plate-v1` |
+| [OpenSCAD](https://openscad.org/) | Simple dimensioned parts, cutouts and repeated features | `openscad --export-format binstl -o sample.stl grimoire/3d-modeling/plate.scad` |
+| [CadQuery](https://cadquery.readthedocs.io/en/latest/intro.html) | Python calculations, STEP exchange or sections | `uv run --python 3.12 grimoire/3d-modeling/plate.py plate-v1` |
 
 Run `python3 check.py sample-plate sample.stl` on the default OpenSCAD output. For CadQuery use `plate-v1/plate.stl`. Follow modeling step 03 to build the WASM viewer. Drag to orbit, zoom with plus or minus and press R to reset.
 
