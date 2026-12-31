@@ -4,6 +4,7 @@ A collection of executable spells for [Singularity](https://github.com/bboxy450/
 
 | Spell | What you can do |
 | --- | --- |
+| [Talking head](grimoire/talking-head/) | Time a 15-second phone monologue and prepare a shot checklist. |
 | [Video editing](grimoire/video-editing/video-editing.den) | Cut one take two ways and compare timestamped feedback. |
 | [3D modeling](grimoire/3d-modeling/3d-modeling.den) | Compile a design, check its geometry and inspect the mesh in a WASM viewer. |
 | [3D printing](grimoire/3d-printing/3d-printing.den) | Slice an existing STL and monitor a print. |

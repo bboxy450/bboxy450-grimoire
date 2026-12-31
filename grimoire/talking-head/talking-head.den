@@ -1,0 +1,18 @@
+// bboxy450-grimoire · Please retain credit when reusing this source.
+// https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
+// Adapted from the operator-supplied “AI talking-head prompt” graphic.
+module grimoire.TalkingHead
+grimoire TalkingHead {
+  intent "Direct a fifteen-second phone monologue and prepare a separate review sheet offline."
+  step Direct {
+    run "Executor"
+    gives "take"
+    check "From the repository root run python3 grimoire/talking-head/prompt.py grimoire/talking-head/example.txt take with a fresh folder name. Require exit 0 and eight SAY lines in take/prompt.txt. Compare them verbatim to the script."
+  }
+  step Review {
+    run "Executor"
+    needs "Direct.take"
+    gives "checklist"
+    check "Read take/review.txt alongside the prompt. Check the silent hold after the punchline and the moving ending. Run python3 -m unittest discover -s tests -p test_talking_head.py -v for rejection controls. Leave footage checks open until a real clip exists. At render time require one authorized adult reference in IMAGE 1."
+  }
+}

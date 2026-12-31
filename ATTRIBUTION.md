@@ -10,3 +10,5 @@ Video editing was inspired by a creator workflow described in a supplied transcr
 The [OpenSCAD](https://openscad.org/) plate is translated from the reference geometry in [plate.py](grimoire/3d-modeling/plate.py). The compiler is a separate dependency.
 
 Bootable Applications. The executable graph was copied from [bboxy450 Singularity, lab/live/Singularity.den](https://github.com/bboxy450/bboxy450-singularity/blob/41892ed48538ba0b2f0e1f578fd9a6245c97c6e2/lab/live/Singularity.den). Its original notices and license apply.
+
+[Talking head](grimoire/talking-head/) — Adapted from the operator-supplied “AI talking-head prompt” graphic (@simonecanciello). The dialogue is fictional. No source image is included.
