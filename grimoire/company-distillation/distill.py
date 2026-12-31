@@ -43,16 +43,30 @@ def distill(stream):
         raise ValueError(f"unreachable records: {sorted(facts.keys() - reached)}")
 
     for name, entries in facts.items():
-        _, kind, status, _, _ = entries[0]
+        _, kind, status, claim, _ = entries[0]
         if any(row[1:] != entries[0][1:] for row in entries):
             status = "conflict"
         if any(row[1] != kind for row in entries):
             kind = "disputed"
-        sources = ", ".join(row[0] for row in entries)
+        sources = ", ".join(sorted({row[0] for row in entries}))
+        if status == "conflict":
+            title = "Conflict: " + name.replace("_", " ").title()
+            intent = f"Compare {sources} before relying on this {kind}."
+        elif status == "unknown":
+            title = f"Unknown: {claim}"
+            intent = f"Investigate the gap in {sources}: {claim}"
+        elif status == "inferred":
+            title = f"Inferred: {claim}"
+            intent = f"Test this inference against {sources}: {claim}"
+        else:
+            title = claim
+            intent = f"Trace this {kind} to {sources}: {claim}"
         body = " | ".join(f"{src} [{state} {typ}] {text} (needs: {' '.join(deps)})"
                           for src, typ, state, text, deps in entries)
         yield name, "\n".join([
             f"module company.{name}", f"recipe {name} {{",
+            f'  title {json.dumps(title, ensure_ascii=False)}',
+            f'  intent {json.dumps(intent, ensure_ascii=False)}',
             f'  kind "{kind}"', f'  locator "{name}"', '  operations "read, compare"',
             f'  status "{status}"', f'  source "{sources}"',
             *(f'  include den"{target}"' for target in sorted(links[name])),

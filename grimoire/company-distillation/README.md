@@ -40,6 +40,12 @@ Follow each include to the matching file. The rota names the mechanic. The till 
 
 ## Try your own evidence
 
+Start with a promise you can check. For example, take a repair shop’s price board, shift rota and one redacted receipt from the same day.
+
+1. Copy the shop’s stated purpose from its charter into the company row. Use the public business name in the sentence. The graph displays “Wheelhouse keeps commuters riding” as its title and points to charter-1 in its intent.
+2. Give the board photo a reference like menu-2. Transcribe the price and deadline into the promise row. Ask what has to happen to deliver it. Follow one job through the work order, rota and till, adding each handoff to the previous row’s needs.
+3. Match the receipt to that job before recording the payment. If a step lacks evidence, write the open question as an unknown. If the ledger disagrees, keep both rows under the same ID. The graph asks readers to compare sources without endorsing either amount.
+
 Copy the CSV header. Use one row per source statement, extracting a single fact per ID. Keep only public excerpts and opaque source references to a fixed revision. Redact first. The sheet and compiled graph both expose the text you provide.
 
 - Use `company` for the purpose. Give each dependency a short lowercase ID and kind starting with a letter, using letters, digits and underscores. List direct dependencies in `needs`, separated by spaces. Split feedback loops into distinct events. Missing, circular and disconnected records fail with exit 1.

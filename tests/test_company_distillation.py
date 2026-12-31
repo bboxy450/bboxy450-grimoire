@@ -58,7 +58,7 @@ class Company(unittest.TestCase):
 
     def test_new_company(self):
         self.build(self.rows.splitlines()[0] + "\nplan,company,purpose,observed,Grow tea,\n")
-        self.assertIn("Grow tea", (self.out / "company.den").read_text())
+        self.assertIn('title "Grow tea"', (self.out / "company.den").read_text())
 
     def test_broken_evidence(self):
         self.build(self.rows.replace("pump checkout", "checkout"), "unreachable")
@@ -68,17 +68,36 @@ class Company(unittest.TestCase):
         self.build(self.rows.replace("pump checkout", "../pump checkout"), "identifier")
         self.build(self.rows.replace("pump checkout", "company checkout"), "cycle")
 
-    @unittest.skipUnless(DEN, "Set E_DEN or install e-den for offline compilation")
-    def test_den(self):
-        self.build(self.rows)
+    def compile_graph(self, rows):
+        self.build(rows)
         subprocess.run([DEN, "check", ROOT / SPELL, self.out], check=True)
         args = [DEN, "graph", self.out / "company.den"]
         for path in self.out.glob("*.den"):
             if path.stem != "company":
                 args.extend(["--bind", path.stem, path])
-        graph = json.loads(subprocess.check_output(args))
+        return json.loads(subprocess.check_output(args))
+
+    @unittest.skipUnless(DEN, "Set E_DEN or install e-den for offline compilation")
+    def test_den(self):
+        graph = self.compile_graph(self.rows)
         self.assertEqual(len(graph["nodes"]), 11)
         for node in graph["nodes"]:
-            for field in ("kind", "locator", "operations", "source", "status"):
+            for field in ("title", "intent", "kind", "locator", "operations", "source", "status"):
                 self.assertIn(f'  {field} "', node["source"])
         self.assertIn(("orders", "receipt"), [(e["from"], e["to"]) for e in graph["edges"]])
+        records = {node["id"]: node["source"] for node in graph["nodes"]}
+        company = records[graph["root"]]
+        self.assertIn('title "Wheelhouse keeps commuters riding"', company)
+        self.assertIn('intent "Trace this purpose to charter-1: Wheelhouse keeps commuters riding', company)
+        self.assertIn('title "Unknown: When was the gauge calibrated?"', records["calibration"])
+        self.assertIn('intent "Investigate', records["calibration"])
+        self.assertIn('title "Inferred:', records["riders"])
+
+    @unittest.skipUnless(DEN, "Set E_DEN or install e-den for offline compilation")
+    def test_compiled_conflict(self):
+        graph = self.compile_graph(self.rows + "audit-2,receipt,transaction,observed,Rider paid 15 USD,\n")
+        record = next(n["source"] for n in graph["nodes"] if n["id"] == "receipt")
+        self.assertIn('title "Conflict: Receipt"', record)
+        self.assertIn('intent "Compare audit-2, ledger-9 before relying on this transaction."', record)
+        self.assertIn("15 USD", record)
+        self.assertIn("20 USD", record)
