@@ -1,0 +1,17 @@
+// bboxy450-grimoire · Please retain credit when reusing this source.
+// https://github.com/bboxy450/bboxy450-grimoire/blob/main/ATTRIBUTION.md
+module grimoire.CompanyDistillation
+grimoire CompanyDistillation {
+  intent "Trace a customer promise through the people, tools and transactions that support it. Use redacted offline evidence only. Never invoke an operation."
+  step Distill {
+    run "Executor"
+    gives "records"
+    check "From the repository root run python3 grimoire/company-distillation/distill.py grimoire/company-distillation/evidence.csv graph in a checkout without a graph directory. Substitute a redacted evidence sheet for another business. Read graph/company.den and follow includes. Each claim must retain its source and uncertainty. Reject missing references and keep competing claims visible."
+  }
+  step Trace {
+    run "Executor"
+    needs "Distill.records"
+    gives "trace"
+    check "Use e-den check graph and e-den graph graph/company.den with one --bind per dependency as shown in the companion README. Follow the offer to its owner and payment. Stop at unknowns or conflicts. For Wheelhouse find mechanic and checkout under repair, then orders and receipt. Verify ledger-9 reports 20 USD and calibration remains unknown. Run python3 -m unittest discover -s tests -p test_company_distillation.py -v with e-den on PATH."
+  }
+}

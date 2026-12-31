@@ -1,0 +1,12 @@
+source,id,kind,status,claim,needs
+charter-1,company,purpose,observed,Wheelhouse keeps commuters riding,promise
+menu-2,promise,offer,observed,Same-day puncture repair for 20 USD,riders repair
+survey-3,riders,customer,inferred,Station commuters value pickup before rush hour,
+manual-4,repair,workflow,observed,Mechanic patches and checks pressure before checkout,mechanic pump checkout
+rota-5,mechanic,role,observed,Shift mechanic owns the repair,
+stock-6,pump,equipment,observed,Bench pump with gauge,
+screen-7,checkout,app,observed,Till submits a completed work order,orders
+trace-8,orders,backend,observed,Orders records payment after inspection,receipt inspection
+ledger-9,receipt,transaction,observed,Rider paid Wheelhouse 20 USD for job 42,
+manual-4,inspection,control,observed,Require a signed pressure check,calibration
+stock-6,calibration,dependency,unknown,When was the gauge calibrated?,
