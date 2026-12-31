@@ -9,6 +9,7 @@ A collection of executable spells for [Singularity](https://github.com/bboxy450/
 | [3D printing](grimoire/3d-printing/3d-printing.den) | Slice an existing STL and monitor a print. |
 | [3D vibe manufacturing](grimoire/3d-vibe-manufacturing/3d-vibe-manufacturing.den) | Connect modeling to printing and check that the slicer receives the reviewed mesh. |
 | [Company distillation](grimoire/company-distillation/) | Trace a repair promise to the mechanic, checkout software and payment evidence. |
+| [Ontology redistillation](grimoire/ontology-redistillation/) | Compare two dated workshop records and trace a changed dependency to its source. |
 | [Bootable Applications](grimoire/bootable-applications/) | Build an x86-64 Linux live USB image and boot directly into Singularity on Wayland. |
 
 [Grimoire skill](SKILL.md) · [Share a spell](CONTRIBUTING.md) · [Browse the folders](grimoire/) · [Source credits](ATTRIBUTION.md) · [License](LICENSE)

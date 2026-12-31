@@ -1,0 +1,26 @@
+{
+  "2026-03-02": {
+    "files": {
+      "charter": "Pier workshop lends tools.",
+      "desk": "The desk logs loans on paper.",
+      "book": "The book lists loan numbers."
+    },
+    "rows": [
+      ["company", "charter", "Pier workshop lends tools.", ["loans"]],
+      ["loans", "desk", "The desk logs loans on paper.", ["paper"]],
+      ["paper", "book", "The book lists loan numbers.", []]
+    ]
+  },
+  "2026-03-09": {
+    "files": {
+      "charter": "Pier workshop lends tools.",
+      "counter": "The desk prints tickets. Returns are manual.",
+      "printer": "Tickets carry loan numbers."
+    },
+    "rows": [
+      ["company", "charter", "Pier workshop lends tools.", ["loans"]],
+      ["loans", "counter", "The desk prints tickets.", ["ticket"]],
+      ["ticket", "printer", "Tickets carry loan numbers.", []]
+    ]
+  }
+}
